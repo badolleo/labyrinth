@@ -43,18 +43,12 @@ namespace Labyrinth.Crawl
         {
             // first, we try to open the door
             tryOpenDoor();
-
-            try
-            { 
-                var inventory = FacingTile.Pass();   // lève une exception si la porte est restée fermée
-                X += Direction.DeltaX;
-                Y += Direction.DeltaY;
-                return inventory;
-            }
-            catch (InvalidOperationException)
-            {
-                return _tiles[X, Y].Pass(); // return the inventory of the current tile if the door is locked and cannot be opened
-            }
+ 
+            var inventory = FacingTile.Pass();   // lève une exception si la porte est restée fermée
+            X += Direction.DeltaX;
+            Y += Direction.DeltaY;
+            return inventory;
+        
         }
 
         private void tryOpenDoor()

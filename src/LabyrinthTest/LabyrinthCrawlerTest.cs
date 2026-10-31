@@ -264,8 +264,7 @@ public class LabyrinthCrawlerTest
 
         GiveFakeKey(test); // give a fake key to the crawler
         test.Direction.TurnRight();
-
-        test.Walk(); // go to the door and try to open it with a fake key
+        Assert.Throws<InvalidOperationException>(() => test.Walk()); // go to the door and try to open it with a fake key
         Assert.That(test.FacingTile, Is.TypeOf<Door>());
         Assert.That(test.X, Is.EqualTo(2));
         Assert.That(test.Y, Is.EqualTo(2));
@@ -280,6 +279,7 @@ public class LabyrinthCrawlerTest
                 |xk|
                 +-/|
                 """));
+
         var test = laby.NewCrawler();
 
         test.Direction.TurnRight();
