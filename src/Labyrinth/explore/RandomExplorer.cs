@@ -1,6 +1,8 @@
 using Labyrinth.Crawl;
-using Labyrinth.Tiles;
+using Labyrinth.Tiles;  
 using Labyrinth.Items;
+
+using Labyrinth.Build;
 
 namespace Labyrinth.explore
 {
@@ -8,6 +10,15 @@ namespace Labyrinth.explore
     {
         private ICrawler _crawler = crawler;
         private Random _random = random;
+
+        public event EventHandler<CrawlingEventArgs>? PositionChanged;
+        public event EventHandler<CrawlingEventArgs>? DirectionChanged;
+
+        private void Raise(EventHandler<CrawlingEventArgs>? handler) =>
+            handler?.Invoke(this, new CrawlingEventArgs(
+                _crawler.X,
+                _crawler.Y,
+                (Direction)_crawler.Direction.Clone()));
 
         public bool GetOut(int maxMoves)
         {
@@ -23,9 +34,11 @@ namespace Labyrinth.explore
                 {
                     case 0:
                         _crawler.Direction.TurnLeft();
+                        Raise(DirectionChanged);
                         break;
                     case 1:
                         _crawler.Direction.TurnRight();
+                        Raise(DirectionChanged);
                         break;
                     default:
                         break;
@@ -35,6 +48,7 @@ namespace Labyrinth.explore
                 try
                 {
                     Inventory inventory = _crawler.Walk();
+                    Raise(PositionChanged);
 
                     // We take the key if one is present in the inventory
                     if (inventory.HasItem && !crawler.Inventory.HasItem)
