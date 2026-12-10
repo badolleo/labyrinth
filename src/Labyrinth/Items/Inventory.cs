@@ -34,6 +34,8 @@ namespace Labyrinth.Items
         public void SwapItems(Inventory other) =>
             (_items, other._items) = (other._items, _items);
 
+        public int NbItems => _items.Count;
+
         protected List<ICollectable> _items = item is null ? [] : [item];
     }
 }
