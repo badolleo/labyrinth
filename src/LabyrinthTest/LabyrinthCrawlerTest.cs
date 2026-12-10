@@ -197,7 +197,7 @@ public class LabyrinthCrawlerTest
         Assert.That(test.X, Is.EqualTo(1));
         Assert.That(test.Y, Is.EqualTo(1));
         Assert.That(test.FacingTile, Is.TypeOf<Wall>());
-        Assert.That(inventory.HasItem, Is.False);
+        Assert.That(inventory.HasItems, Is.False);
     }
 
     [Test]
@@ -217,7 +217,7 @@ public class LabyrinthCrawlerTest
         Assert.That(test.X, Is.EqualTo(2));
         Assert.That(test.Y, Is.EqualTo(2));
         Assert.That(test.FacingTile, Is.TypeOf<Room>());
-        Assert.That(inventory.HasItem, Is.False);
+        Assert.That(inventory.HasItems, Is.False);
     }
 
     [Test]
@@ -249,7 +249,7 @@ public class LabyrinthCrawlerTest
             """);
         
         var inventory = test.Walk();
-        Assert.That(inventory.HasItem, Is.True);
+        Assert.That(inventory.HasItems, Is.True);
     }
 
     [Test]
@@ -268,7 +268,7 @@ public class LabyrinthCrawlerTest
         Assert.That(test.FacingTile, Is.TypeOf<Door>());
         Assert.That(test.X, Is.EqualTo(2));
         Assert.That(test.Y, Is.EqualTo(2));
-        Assert.That(test.Inventory.HasItem, Is.True); // the fake key is still in the inventory because it did not open the door
+        Assert.That(test.Inventory.HasItems, Is.True); // the fake key is still in the inventory because it did not open the door
     }
 
     [Test]

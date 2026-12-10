@@ -51,7 +51,7 @@ namespace Labyrinth.explore
                     Raise(PositionChanged);
 
                     // We take the key if one is present in the inventory
-                    if (inventory.HasItem && !crawler.Inventory.HasItem)
+                    if (inventory.HasItems && !crawler.Inventory.HasItems)
                     {
                         _crawler.Inventory.MoveItemFrom(inventory);
                     }

@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace Labyrinth.Items
 {
     /// <summary>
@@ -9,37 +7,33 @@ namespace Labyrinth.Items
     public abstract class Inventory(ICollectable? item = null)
     {
         /// <summary>
-        /// True if the room has an item, false otherwise.
+        /// True if the inventory contains at least one item, false otherwise.
         /// </summary>
-        [MemberNotNullWhen(true, nameof(_item))]
-        public bool HasItem => _item != null;
+        public bool HasItems => _items.Count > 0;
 
         /// <summary>
-        /// Gets the type of the item in the room.
+        /// Gets the types of the items in the inventory.
         /// </summary>
-        /// <exception cref="InvalidOperationException">Thrown if the room has no item (check with <see cref="HasItem"/>).</exception>
-        public Type ItemType => _item?.GetType() ?? throw new InvalidOperationException("No item in the room");
+        public IEnumerable<Type> ItemTypes => _items.Select(item => item.GetType());
 
         /// <summary>
-        /// Places an item in the inventory, removing it from another one.
+        /// Moves the nth item of another inventory into this one.
         /// </summary>
-        /// <param name="from">The inventory from which the item is taken. The item is removed from this inventory.</param>
-        /// <exception cref="InvalidOperationException">Thrown if the room already contains an item (check with <see cref="HasItem"/>).</exception>
-        [MemberNotNull(nameof(_item))]
-        public void MoveItemFrom(Inventory from)
+        /// <param name="from">The inventory from which the item is taken. The item is removed from it.</param>
+        /// <param name="nth">Index of the item to take in <paramref name="from"/>.</param>
+        /// <exception cref="ArgumentOutOfRangeException">No item at this index in <paramref name="from"/>.</exception>
+        public void MoveItemFrom(Inventory from, int nth = 0)
         {
-            if (HasItem)
-            {
-                throw new InvalidOperationException("Room already has an item.");
-            }
-            if (!from.HasItem)
-            {
-                throw new InvalidOperationException("No item to take from the source inventory");
-            }
-            _item = from._item;
-            from._item = null;
+            _items.Add(from._items[nth]);
+            from._items.RemoveAt(nth);
         }
 
-        protected ICollectable? _item = item;
+        /// <summary>
+        /// Swaps the content of this inventory with another one.
+        /// </summary>
+        public void SwapItems(Inventory other) =>
+            (_items, other._items) = (other._items, _items);
+
+        protected List<ICollectable> _items = item is null ? [] : [item];
     }
 }
