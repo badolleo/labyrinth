@@ -175,5 +175,59 @@ public class InventoryQueries
             }));
     }
 
+    [Test]
+    public void SortTreasuresByValueDescending()
+    {
+        var treasures = Items.OfType<Treasure>()
+            .OrderByDescending(t => t.Value);
+
+        Assert.That(treasures.Select(t => t.Name),
+            Is.EqualTo(new[] { "Couronne", "Calice", "Émeraude", "Rubis", "Pièce d'or", "Pièce d'or" }));
+    }
+
+    [Test]
+    public void SortTreasuresByRarityThenName()
+    {
+        var treasures = Items.OfType<Treasure>()
+            .OrderBy(t => t.Rarity)
+            .ThenBy(t => t.Name);
+
+        Assert.That(treasures.Select(t => t.Name),
+            Is.EqualTo(new[] { "Pièce d'or", "Pièce d'or", "Rubis", "Émeraude", "Calice", "Couronne" }));
+    }
+
+    [Test]
+    public void SortWeaponByDamageAscendingThenDurabilityDescending()
+    {
+        var weapons = Items.OfType<Weapon>()
+            .OrderBy(w => w.Damage)
+            .ThenByDescending(w => w.Durability);
+
+        Assert.That(weapons.Select(w => w.Name),
+            Is.EqualTo(new[] { "Dagger", "Sword", "Axe" }));
+    }
+
+    [Test]
+    public void RecoverTreeMostValuableTreasures()
+    {
+        var top3Treasures = Items.OfType<Treasure>()
+            .OrderByDescending(t => t.Value)
+            .Take(3);
+
+        Assert.That(top3Treasures.Select(t => t.Name),
+            Is.EqualTo(new[] { "Couronne", "Calice", "Émeraude" }));
+    }
+
+    [Test]
+    public void RecoverSecondLightestWeapon()
+    {
+        var secondLightestWeapon = Items.OfType<Weapon>()
+            .OrderBy(w => w.Weight)
+            .Skip(1)
+            .First();
+
+        Assert.That(secondLightestWeapon.Name, Is.EqualTo("Sword"));
+    }
+
     #endregion
 }
