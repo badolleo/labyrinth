@@ -19,7 +19,7 @@ namespace Labyrinth.Items
         /// <exception cref="ArgumentException">The name is empty or the value is not strictly positive.</exception>
         public Treasure(string name, int value, TreasureRarity rarity)
         {
-            if(name == "")
+            if(name.Trim() == "")
             {
                 throw new ArgumentException("Name cannot be empty.", nameof(name));
             }
@@ -36,18 +36,18 @@ namespace Labyrinth.Items
         /// <summary>
         /// Gets the name of the treasure.
         /// </summary>
-        private string Name { get; }
+        public string Name { get; }
 
         /// <summary>
         /// Gets the value of the treasure, in gold coins.
         /// </summary>
-        private int Value { get; }
+        public int Value { get; }
 
         /// <summary>
         /// Gets the rarity of the treasure.
         /// </summary>
         ///         
-        private TreasureRarity Rarity { get; }
+        public TreasureRarity Rarity { get; }
 
         /// <summary>
         /// A readable description, e.g. "Treasure Ruby (Rare, 250 or)".
