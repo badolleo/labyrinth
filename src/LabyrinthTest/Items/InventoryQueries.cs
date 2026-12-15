@@ -193,7 +193,7 @@ public class InventoryQueries
             .ThenBy(t => t.Name);
 
         Assert.That(treasures.Select(t => t.Name),
-            Is.EqualTo(new[] { "Pièce d'or", "Pièce d'or", "Rubis", "Émeraude", "Calice", "Couronne" }));
+            Is.EqualTo(new[] { "Pièce d'or", "Pièce d'or", "Émeraude", "Rubis", "Calice", "Couronne" }));
     }
 
     [Test]
@@ -227,6 +227,81 @@ public class InventoryQueries
             .First();
 
         Assert.That(secondLightestWeapon.Name, Is.EqualTo("Sword"));
+    }
+
+    [Test]
+    public void CountObjectByCategory()
+    {
+        var countsByCategory = Items
+            .GroupBy(item => item.GetType().Name)
+            .Select(group => new { Category = group.Key, Count = group.Count() });
+
+        Assert.That(countsByCategory,
+            Is.EquivalentTo(new[]
+            {
+                new { Category = "Treasure", Count = 6 },
+                new { Category = "Potion", Count = 4 },
+                new { Category = "Weapon", Count = 3 },
+                new { Category = "Key", Count = 2 }
+            }));
+    }
+
+    [Test] 
+    public void ComputeTotalValueOfTreasures()
+    {
+        var totalValue = Items.OfType<Treasure>()
+            .Sum(t => t.Value);
+
+        Assert.That(totalValue, Is.EqualTo(250 + 1200 + 10 + 15 + 400 + 800));
+    }
+
+    [Test]
+    public void ComputeMeanCommonTreasureValue()
+    {
+        var totalValue = Items.OfType<Treasure>()
+            .Where(t => t.Rarity == TreasureRarity.Common)
+            .Average(t => t.Value);
+
+        Assert.That(totalValue, Is.EqualTo((10 + 15) / 2.0));    }
+
+    [Test]
+    public void GetHeaviestWeaponAndLeastDamagedWeapon()
+    {
+        var heaviestWeapon = Items.OfType<Weapon>()
+            .OrderByDescending(w => w.Weight)
+            .First();
+
+        var leastDamagedWeapon = Items.OfType<Weapon>()
+            .OrderBy(w => w.Durability)
+            .First();
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(heaviestWeapon.Name, Is.EqualTo("Axe"));
+        Assert.That(leastDamagedWeapon.Name, Is.EqualTo("Axe"));
+    }
+
+    [Test]
+    public void ComputeTotalHealingPotionDoses()
+    {
+        var totalDoses = Items.OfType<Potion>()
+            .Where(p => p.Kind == PotionKind.Healing)
+            .Sum(p => p.Doses);
+
+        Assert.That(totalDoses, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void ConcatenateTreasureNamesWithAggregate()
+    {
+        var names = Items.OfType<Treasure>().Select(t => t.Name);
+
+        string withAggregate = names.Aggregate((acc, name) => acc + ", " + name);
+        string withJoin = string.Join(", ", names);
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(withAggregate,
+            Is.EqualTo("Rubis, Couronne, Pièce d'or, Pièce d'or, Émeraude, Calice"));
+        Assert.That(withAggregate, Is.EqualTo(withJoin));
     }
 
     #endregion
